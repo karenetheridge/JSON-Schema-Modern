@@ -31,7 +31,7 @@ use Test2::V0 qw(!bag !bool !warnings !subtest), -no_pragmas => 1;  # prefer Tes
 use if $ENV{AUTHOR_TESTING}, 'Test2::Warnings', ':report_warnings';
 sub subtest { Test2::V0::subtest(@_); bail_if_not_passing() if $ENV{AUTHOR_TESTING}; }
 use if $ENV{AUTHOR_TESTING} || -d '.git', 'Test2::Plugin::SubtestFilter';
-use Test::Deep qw(!array !hash !blessed); # import symbols: ignore, re etc
+use Test::Deep qw(!any !array !hash !blessed); # import symbols: ignore, re etc
 use Test2::API 'context_do';
 use Test::File::ShareDir -share => { -dist => { 'JSON-Schema-Modern' => 'share' } };
 use JSON::Schema::Modern;
@@ -47,6 +47,14 @@ my $encoder = JSON::Schema::Modern::_JSON_BACKEND()->new
   ->pretty(1)
   ->space_before(0)
   ->indent_length(2);
+
+our $dumper = JSON::Schema::Modern::_JSON_BACKEND()->new
+  ->allow_nonref(1)
+  ->utf8(0)
+  ->allow_bignum(1)
+  ->allow_blessed(1)
+  ->convert_blessed(1)
+  ->canonical(1);
 
 # like sprintf, but all list items are JSON-encoded. assumes placeholders are %s!
 sub json_sprintf {
