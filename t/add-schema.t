@@ -1188,5 +1188,42 @@ subtest 'document with no canonical URI, but assigned a URI through add_schema' 
   );
 };
 
+subtest 'remove_resource' => sub {
+  my $js = JSON::Schema::Modern->new;
+  $js->add_schema({
+    '$id' => 'https://example.com/alpha',
+    '$anchor' => 'alpha_anchor',
+    '$defs' => {
+      beta => { '$id' => 'beta' },
+      gamma => { '$id' => 'gamma' },
+    },
+  });
+
+  cmp_result(
+    [ sort keys $js->{_resource_index}->%* ],
+    [ 'https://example.com/alpha', 'https://example.com/beta', 'https://example.com/gamma' ],
+    'initial resources are added',
+  );
+
+  like(
+    dies { $js->remove_resource('https://example.com/alpha#/$defs/foo') },
+    qr{^bad resource: https://example.com/alpha\#/\$defs/foo},
+    'must use canonical resource for removal',
+  );
+
+  is($js->remove_resource('https://example.com/bloop'), 0, 'resource does not exist: removed none');
+  is(scalar keys $js->{_resource_index}->%*, 3, 'three resources remain');
+
+  is($js->remove_resource('https://example.com/beta'), 1, 'removed one resource');
+  is(scalar keys $js->{_resource_index}->%*, 2, 'two resources remain');
+
+  is(
+    $js->remove_resource('https://example.com/gamma', { entire_document => 1 }),
+    2,
+    'removed the entire document: two resources',
+  );
+  is(scalar keys $js->{_resource_index}->%*, 0, 'no resources remain');
+};
+
 had_no_warnings if $ENV{AUTHOR_TESTING};
 done_testing;

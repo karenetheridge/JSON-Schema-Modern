@@ -540,6 +540,19 @@ sub get_document ($self, $uri_reference) {
   return $schema_info->{document};
 }
 
+sub remove_resource ($self, $canonical_uri, $options = {}) {
+  my $resource = $self->_get_resource($canonical_uri);
+  return 0 if not $resource;
+
+  my @matching_uris =
+    $options->{entire_document}
+      ? grep $self->{_resource_index}{$_}{document} == $resource->{document}, keys $self->{_resource_index}->%*
+      : $canonical_uri;
+
+  delete $self->{_resource_index}->@{@matching_uris};
+  return scalar @matching_uris;
+}
+
 # defined lower down:
 # sub add_media_type ($self, $media_type, $sub) { ... }
 # sub get_media_type ($self, $media_type) { ... }
@@ -873,7 +886,7 @@ has _resource_index => (
 );
 
 sub _get_resource {
-  die 'bad resource: ', $_[1] if $_[1] =~ /#/;
+  croak 'bad resource: ', $_[1] if $_[1] =~ /#/;
   ($_[0]->{_resource_index}//{})->{$_[1]}
 }
 
@@ -1817,6 +1830,15 @@ cached).
 
 Note: this _does not download a document from the network_. It only fetches the document from the
 internal cache in the C<JSON::Schema::Modern> object.
+
+=head2 remove_resource
+
+  my $removed_count = $js->remove_resource('https://example.com/my_schema', { entire_document => 1 });
+
+Removes a single entry from the resource index, or all resources from the containing document if
+C<entire_document => 1> is passed in the options hashref.
+
+Returns the number of resources removed.
 
 =head1 CACHING
 
