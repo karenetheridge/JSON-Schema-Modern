@@ -79,11 +79,6 @@ has max_depth => (
   default => 50,
 );
 
-sub max_traversal_depth ($self) {
-  carp 'max_traversal_depth is deprecated and could be removed anytime after 2026-05-09; use max_depth instead';
-  $self->max_depth;
-}
-
 has validate_formats => (
   is => 'ro',
   isa => Bool,
@@ -1359,8 +1354,6 @@ C<unevaluatedItems> and C<unevaluatedProperties> keywords: the validation result
 only some errors will be omitted from the result.
 
 Defaults to true when C<output_format> is C<flag>, and false otherwise.
-
-=for Pod::Coverage max_traversal_depth
 
 =head2 max_depth
 
