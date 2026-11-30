@@ -1,5 +1,5 @@
 generated with:              Test::JSON::Schema::Acceptance 1.041
-on perl:                     v5.45.4
+on perl:                     v5.45.5
 specification version:       draft4
 using custom test directory: t/additional-tests-draft4
 optional tests included:     yes
