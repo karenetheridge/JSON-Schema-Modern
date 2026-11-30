@@ -55,7 +55,7 @@ acceptance_tests(
     $ENV{NO_TODO} ? () : (todo_tests => [
       # various edge cases that are difficult to accomodate
       $Config{ivsize} < 8 ? { file => 'multipleOf.json', group_description => 'small multiple of large integer', test_description => 'any integer is a multiple of 1e-8' } : (),
-      # ascii \s only matches [\f\n\r\t] and vertical tab
+      # in Perl, ascii \s only matches [\f\n\r\t] and vertical tab
       { file => 'optional/ecmascript-regex.json', group_description => 'ECMA 262 \s matches whitespace', test_description => [
         'latin-1 non-breaking-space matches',
         'zero-width whitespace matches',
