@@ -20,6 +20,7 @@ use if $ENV{AUTHOR_TESTING}, 'Test2::Warnings' => ':fail_on_warning'; # hooks in
 use Test::JSON::Schema::Acceptance 1.039;
 use Test::Memory::Cycle;
 use JSON::Schema::Modern;
+use Test2::V0 ();
 
 # supports options:
 # - acceptance: options passed to Test::JSON::Schema::Acceptance constructor
@@ -29,7 +30,7 @@ use JSON::Schema::Modern;
 sub acceptance_tests (%options) {
   local $Test::Builder::Level = $Test::Builder::Level + 1;
 
-  my $note = $ENV{AUTHOR_TESTING} || $ENV{AUTOMATED_TESTING} ? \&diag : \&note;
+  my $note = $ENV{AUTHOR_TESTING} || $ENV{AUTOMATED_TESTING} ? \&Test2::V0::diag : \&Test2::V0::note;
   $note->('');
   foreach my $env (qw(AUTHOR_TESTING AUTOMATED_TESTING EXTENDED_TESTING NO_TODO TEST_DIR NO_SHORT_CIRCUIT)) {
     $note->($env.': '.($ENV{$env} // '<undef>'));
@@ -80,12 +81,12 @@ sub acceptance_tests (%options) {
       die 'result is not a JSON::Schema::Modern::Result object'
         if not $result->isa('JSON::Schema::Modern::Result');
 
-      note 'result: ', $result->dump if ref $schema;
+      Test2::V0::note('result: ', $result->dump) if ref $schema;
 
       if (not $ENV{NO_SHORT_CIRCUIT}) {
         die 'short-circuited result is not a JSON::Schema::Modern::Result object'
           if not $result_short->isa('JSON::Schema::Modern::Result');
-        note 'short-circuited result: ', $result_short->dump;
+        Test2::V0::note('short-circuited result: ', $result_short->dump);
         die 'results inconsistent between short_circuit = false and true'
           if ($result->valid xor $result_short->valid);
       }
@@ -96,7 +97,7 @@ sub acceptance_tests (%options) {
       # to count that as a failure (an exception would be caught and perhaps TODO'd).
       # (This might change if tests are added that are expected to produce exceptions.)
       foreach my $r ($result, ($ENV{NO_SHORT_CIRCUIT} ? () : $result_short)) {
-        diag 'evaluation generated an exception: '.$_->dump
+        Test2::V0::diag('evaluation generated an exception: '.$_->dump)
           foreach
             grep +($_->{error} =~ /^EXCEPTION/
                 && $_->{error} !~ /(max|min)imum value is not a number\z/)   # optional/bignum.json
