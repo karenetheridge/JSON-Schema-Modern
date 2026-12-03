@@ -86,7 +86,7 @@ sub acceptance_tests (%options) {
       if (not $ENV{NO_SHORT_CIRCUIT}) {
         die 'short-circuited result is not a JSON::Schema::Modern::Result object'
           if not $result_short->isa('JSON::Schema::Modern::Result');
-        Test2::V0::note('short-circuited result: ', $result_short->dump);
+        Test2::V0::note('short-circuited result: '. $result_short->dump) if ref $schema;
         die 'results inconsistent between short_circuit = false and true'
           if ($result->valid xor $result_short->valid);
       }
