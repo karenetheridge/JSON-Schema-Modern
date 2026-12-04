@@ -18,6 +18,7 @@ use Config;
 use lib 't/lib';
 use Helper;
 use Acceptance;
+use Test::Needs;
 
 BEGIN {
   my @variables = qw(AUTHOR_TESTING AUTOMATED_TESTING EXTENDED_TESTING);
@@ -25,6 +26,22 @@ BEGIN {
   plan skip_all => 'These tests may fail if the test suite continues to evolve! They should only be run with '
       .join(', ', map $_.'=1', head(-1, @variables)).' or '.$variables[-1].'=1'
     if not grep $ENV{$_}, @variables;
+}
+
+if ($ENV{EXTENDED_TESTING}) {
+  test_needs {
+    'Email::Address::XS' => '1.04',
+    'Data::Validate::Domain' => 0.13,
+    'Net::IDN::Encode' => '2.600',
+    'Data::Validate::URI' => 0,
+  };
+}
+
+if ($ENV{AUTHOR_TESTING}) {
+  eval { require Email::Address::XS; Email::Address::XS->VERSION(1.04); 1 } or fail $@;
+  eval { require Data::Validate::Domain; Data::Validate::Domain->VERSION(0.13); 1 } or fail $@;
+  eval { require Net::IDN::Encode; Net::IDN::Encode->VERSION('2.600'); 1 } or fail $@;
+  eval { require Data::Validate::URI; 1 } or fail $@;
 }
 
 my $version = 'draft2019-09';
@@ -38,20 +55,20 @@ $SIG{__WARN__} = sub {
 acceptance_tests(
   acceptance => {
     specification => $version,
-    skip_dir => 'optional/format',
+    HAS_UNIFY ? () : (skip_dir => 'optional/format'),
   },
   evaluator => {
     specification_version => $version,
-    # validate_formats behaviour should default to false for this draft
     collect_annotations => 0,
   },
   output_file => $version.'-acceptance.txt',
   test => {
     skip_tests => [
-      # I am not interested in back-supporting "dependencies"
-      { file => 'optional/dependencies-compatibility.json' },
-      # spec-violating things we will never do
-      { file => 'optional/refOfUnknownKeyword.json' },
+      # non-spec-compliant behaviour that should not be supported
+      { file => [
+          'optional/dependencies-compatibility.json',
+          HAS_UNIFY ? 'optional/non-schemas.json' : 'optional/refOfUnknownKeyword.json',
+        ]},
     ],
     $ENV{NO_TODO} ? () : (todo_tests => [
       # various edge cases that are difficult to accomodate
@@ -69,6 +86,88 @@ acceptance_tests(
         'paragraph separator does not match (line terminator)',
         'EM SPACE does not match (Space_Separator)',
       ] },
+
+      HAS_UNIFY ? (map +{ %$_, file => (
+          ref $_->{file} eq 'ARRAY' ? [ map +('format-'.$_.'.json'), $_->{file}->@* ]
+        : 'format-'.$_->{file}.'.json') },
+      { file => [
+          'iri-reference',                       # all strings are considered valid
+          'uri-template',                        # not yet implemented
+          # these all depend on optional prereqs
+          !$ENV{AUTHOR_TESTING} && !eval { require Email::Address::XS; Email::Address::XS->VERSION(1.04); 1 } ? qw(email idn-emailn) : (),
+          !$ENV{AUTHOR_TESTING} && !eval { require Data::Validate::Domain; Data::Validate::Domain->VERSION(0.13); 1 } ? qw(hostname idn-hostname) : (),
+          !$ENV{AUTHOR_TESTING} && !eval { require Net::IDN::Encode; Net::IDN::Encode->VERSION('2.600'); 1 } ? 'idn-hostname' : (),
+          !$ENV{AUTHOR_TESTING} && !eval { require Data::Validate::URI; 1 } ? 'uri' : (),
+        ] },
+      # various edge cases that are difficult to accomodate
+      { file => 'hostname', group_description => 'validation of host names', test_description => [ 'trailing dot', 'contains "--" in the 3rd and 4th position' ] },
+      { file => 'hostname', group_description => 'validation of A-label (punycode) host names' },
+      { file => 'iri', test_description => [
+          'an invalid IRI based on IPv6',
+          'an IPv6 address without enclosing brackets is invalid',
+          'an IPv6 host whose embedded IPv4 has a leading zero is invalid',
+          'a trailing newline after a valid IRI is invalid',
+          'non-ASCII character in scheme is invalid',
+          'scheme starting with a digit is invalid',
+          'invalid character in scheme',
+          'non-numeric port is invalid',
+          'more than one at-sign in the authority is invalid',
+          'square brackets are not allowed in a path segment',
+        ] },
+      { file => 'idn-hostname',
+        # IDN decoder, Data::Validate::Domain both have issues
+        group_description => [ 'validation of internationalized host names', 'validation of separators in internationalized host names' ] },
+      { file => 'uri', test_description => [
+          'lone percent sign is invalid',
+          'non-numeric port is invalid',
+          'leading zero in an embedded IPv4 address is invalid',
+          'an IPv6 address without enclosing brackets is invalid',
+        ] },
+      { file => 'uri-reference', test_description => [
+          'an incomplete percent-encoding',
+          'a non-numeric port in a network-path reference',
+          'a leading zero in the IPv4 part of an IPv6 literal',
+          'a colon in the first segment of a relative-path reference',
+        ] },
+      { file => 'ecmascript-regex', group_description => '\a is not an ECMA 262 control escape', test_description => 'when used as a pattern' },
+      { file => 'ecmascript-regex', group_description => [
+          'Python-specific regular expression syntax is not valid ECMA 262',
+          'global inline flag groups are not valid ECMA 262',
+        ] },
+      { file => 'ecmascript-regex', group_description => 'ECMA 262 lookbehind is valid, including variable width', test_description => 'a variable-width lookbehind (ES2018)' },
+      { file => 'ecmascript-regex', group_description => 'ECMA 262 character classes and escapes',
+        test_description => [ 'an empty character class is valid ECMA 262', 'a negated empty character class is valid ECMA 262' ] },
+      { file => 'email', test_description => [
+          'a trailing line feed is not valid',
+          'a trailing carriage return is not valid',
+          'a trailing space is not valid',
+          'a leading space is not valid',
+          'a domain label starting with a hyphen is not valid',
+          'a domain label ending with a hyphen is not valid',
+          'a domain ending with a dot is not valid',
+          'empty brackets after the @ are not valid',
+          'an IPv4-address-literal with three octets is not valid',
+          'an IPv4-address-literal with five octets is not valid',
+          'bracketed content that is not an address is not valid',
+          'a parenthesis in an unquoted local part is not valid',
+          'a parenthesis in the domain is not valid',
+          'an invalid domain',
+          'an invalid IPv4-address-literal',
+        ] },
+      { file => 'idn-email', test_description => [
+          'a domain label starting with a hyphen is not valid',
+          'a domain label ending with a hyphen is not valid',
+          'a domain ending with a dot is not valid',
+        ] },
+      ) : (), # end of unify-specific test exemptions
+
+      { file => 'optional/format-regex.json', group_description => [
+          '\a is not an ECMA 262 control escape',
+          'Python-specific regular expression syntax is not valid ECMA 262',
+          'global inline flag groups are not valid ECMA 262',
+          'ECMA 262 lookbehind is valid, including variable width', # "Lookbehind longer than 255 not implemented"
+          'ECMA 262 character classes and escapes',
+        ] },
     ]),
   },
 );

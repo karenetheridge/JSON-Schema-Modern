@@ -29,6 +29,20 @@ BEGIN {
   test_needs({ 'Test::JSON::Schema::Acceptance' => '1.036' });  # bad remotes
 }
 
+if ($ENV{EXTENDED_TESTING}) {
+  test_needs {
+    'Email::Address::XS' => '1.04',
+    'Data::Validate::Domain' => 0.13,
+    'Data::Validate::URI' => 0,
+  };
+}
+
+if ($ENV{AUTHOR_TESTING}) {
+  eval { require Email::Address::XS; Email::Address::XS->VERSION(1.04); 1 } or fail $@;
+  eval { require Data::Validate::Domain; Data::Validate::Domain->VERSION(0.13); 1 } or fail $@;
+  eval { require Data::Validate::URI; 1 } or fail $@;
+}
+
 my $version = 'draft6';
 
 my $orig_warn_handler = $SIG{__WARN__};
@@ -40,15 +54,20 @@ $SIG{__WARN__} = sub {
 acceptance_tests(
   acceptance => {
     specification => $version,
-    skip_dir => 'optional/format',
+    HAS_UNIFY ? () : (skip_dir => 'optional/format'),
   },
   evaluator => {
     specification_version => $version,
-    validate_formats => 0,    # not the default for the Format vocabulary for this draft
     collect_annotations => 0,
   },
   output_file => $version.'-acceptance.txt',
   test => {
+    skip_tests => [
+      # non-spec-compliant behaviour that should not be supported
+      { file => [
+          HAS_UNIFY ? 'optional/non-schemas.json' : (),
+        ]},
+    ],
     $ENV{NO_TODO} ? () : (todo_tests => [
       # various edge cases that are difficult to accomodate
       $Config{ivsize} < 8 ? { file => 'multipleOf.json', group_description => 'small multiple of large integer', test_description => 'any integer is a multiple of 1e-8' } : (),
@@ -65,6 +84,50 @@ acceptance_tests(
         'paragraph separator does not match (line terminator)',
         'EM SPACE does not match (Space_Separator)',
       ] },
+
+      HAS_UNIFY ? (map +{ %$_, file => (
+          ref $_->{file} eq 'ARRAY' ? [ map +('format-'.$_.'.json'), $_->{file}->@* ]
+        : 'format-'.$_->{file}.'.json') },
+      { file => [
+          'uri-template',                        # not yet implemented
+          # these all depend on optional prereqs
+          !$ENV{AUTHOR_TESTING} && !eval { require Email::Address::XS; Email::Address::XS->VERSION(1.04); 1 } ? 'email' : (),
+          !$ENV{AUTHOR_TESTING} && !eval { require Data::Validate::Domain; Data::Validate::Domain->VERSION(0.13); 1 } ? 'hostname' : (),
+          !$ENV{AUTHOR_TESTING} && !eval { require Data::Validate::URI; 1 } ? 'uri' : (),
+        ] },
+      # various edge cases that are difficult to accomodate
+      { file => 'hostname', group_description => 'validation of host names', test_description => 'trailing dot' },
+      { file => 'hostname', group_description => 'validation of A-label (punycode) host names' },
+      { file => 'uri', test_description => [
+          'lone percent sign is invalid',
+          'non-numeric port is invalid',
+          'leading zero in an embedded IPv4 address is invalid',
+          'an IPv6 address without enclosing brackets is invalid',
+        ] },
+      { file => 'uri-reference', test_description => [
+          'an incomplete percent-encoding',
+          'a non-numeric port in a network-path reference',
+          'a leading zero in the IPv4 part of an IPv6 literal',
+          'a colon in the first segment of a relative-path reference',
+        ] },
+      { file => 'email', test_description => [
+          'a trailing line feed is not valid',
+          'a trailing carriage return is not valid',
+          'a trailing space is not valid',
+          'a leading space is not valid',
+          'a domain label starting with a hyphen is not valid',
+          'a domain label ending with a hyphen is not valid',
+          'a domain ending with a dot is not valid',
+          'empty brackets after the @ are not valid',
+          'an IPv4-address-literal with three octets is not valid',
+          'an IPv4-address-literal with five octets is not valid',
+          'bracketed content that is not an address is not valid',
+          'a parenthesis in an unquoted local part is not valid',
+          'a parenthesis in the domain is not valid',
+          'an invalid domain',
+          'an invalid IPv4-address-literal',
+        ] },
+      ) : (), # end of unify-specific test exemptions
     ]),
   },
 );

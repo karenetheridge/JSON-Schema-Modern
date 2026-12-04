@@ -26,6 +26,8 @@ BEGIN {
     if not grep $ENV{$_}, @variables;
 }
 
+plan skip_all => 'format tests are now included in the main tests' if HAS_UNIFY;
+
 if ($ENV{EXTENDED_TESTING}) {
   test_needs {
     'Email::Address::XS' => '1.04',
