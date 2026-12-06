@@ -1,5 +1,7 @@
 Revision history for JSON-Schema-Modern
 
+{{$NEXT}}
+
 0.655     2026-12-06 21:38:56Z
           - update test harness to support a data format change in
             an upcoming Test::JSON::Schema::Acceptance release
