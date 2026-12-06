@@ -10,7 +10,7 @@ JSON::Schema::Modern - Validate data against a schema using a JSON Schema
 
 =head1 VERSION
 
-version 0.654
+version 0.655
 
 I use a linearly-increasing version numbering scheme. No meaning should be
 presumed or inferred from the version being less than 1.0.
@@ -87,8 +87,6 @@ C<unevaluatedItems> and C<unevaluatedProperties> keywords: the validation result
 only some errors will be omitted from the result.
 
 Defaults to true when C<output_format> is C<flag>, and false otherwise.
-
-=for Pod::Coverage max_traversal_depth
 
 =head2 max_depth
 
@@ -646,6 +644,15 @@ cached).
 
 Note: this _does not download a document from the network_. It only fetches the document from the
 internal cache in the C<JSON::Schema::Modern> object.
+
+=head2 remove_resource
+
+  my $removed_count = $js->remove_resource('https://example.com/my_schema', { entire_document => 1 });
+
+Removes a single entry from the resource index, or all resources from the containing document if
+C<entire_document => 1> is passed in the options hashref.
+
+Returns the number of resources removed.
 
 =head1 CACHING
 
