@@ -17,8 +17,10 @@ no if "$]" >= 5.031009, feature => 'indirect';
 no if "$]" >= 5.033001, feature => 'multidimensional';
 no if "$]" >= 5.033006, feature => 'bareword_filehandles';
 no if "$]" >= 5.041009, feature => 'smartmatch';
+use if "$]" < 5.041010, 'List::Util' => 'all';
+use if "$]" >= 5.041010, experimental => 'keyword_all';
 no feature 'switch';
-use JSON::Schema::Modern::Utilities qw(assert_keyword_type annotate_self);
+use JSON::Schema::Modern::Utilities qw(assert_keyword_type annotate_self assert_core_type);
 use namespace::clean;
 
 with 'JSON::Schema::Modern::Vocabulary';
@@ -52,7 +54,9 @@ sub _eval_keyword_title ($class, $data, $schema, $state) {
 
 *_eval_keyword_description = \&_eval_keyword_title;
 
-sub _traverse_keyword_default { 1 }
+sub _traverse_keyword_default ($class, $schema, $state) {
+  assert_core_type($state, $schema->{$state->{keyword}});
+}
 
 *_eval_keyword_default = \&_eval_keyword_title;
 
@@ -71,7 +75,11 @@ sub _traverse_keyword_deprecated ($class, $schema, $state) {
 *_eval_keyword_writeOnly = \&_eval_keyword_title;
 
 sub _traverse_keyword_examples ($class, $schema, $state) {
-  return assert_keyword_type($state, $schema, 'array');
+  return if not assert_keyword_type($state, $schema, 'array');
+
+  return all { assert_core_type({ %$state, _keyword_path_suffix => $_ }, $schema->{$state->{keyword}}[$_]) }
+    0..$schema->{$state->{keyword}}->$#*;
+
 }
 
 *_eval_keyword_examples = \&_eval_keyword_title;

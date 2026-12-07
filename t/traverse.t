@@ -14,6 +14,7 @@ use open ':std', ':encoding(UTF-8)'; # force stdin, stdout, stderr into utf8
 use lib 't/lib';
 use Helper;
 use JSON::Schema::Modern::Utilities 'canonical_uri';
+use Scalar::Util 'dualvar';
 
 subtest 'traversal with callbacks' => sub {
   my $schema = {
@@ -845,6 +846,40 @@ subtest '"state" configuration variable' => sub {
 
   is(($traverse_state//{})->{'ether was here'}, 'yes', 'value was set on $state during traverse');
   is(($state//{})->{'ether was here'}, 'yes', 'value was set on returned $state');
+};
+
+subtest 'validation of keywords that accept any type' => sub {
+  my $js = JSON::Schema::Modern->new;
+  my $thing = 'foo';
+  my $state = $js->traverse({
+      enum => [ { bar => dualvar 5, 'five' } ],
+      const => \'foo',
+      default => bless(\$thing, 'Foo'),
+      examples => [ 'foo', \*STDERR ],
+    });
+
+  is_equal(
+    [ map $_->TO_JSON, $state->{errors}->@* ],
+    [
+      {
+        keywordLocation => '/enum/0/bar',
+        error => 'got ambiguous type, not one of null, boolean, number, string, object, array',
+      },
+      {
+        keywordLocation => '/const',
+        error => 'got reference to SCALAR, not one of null, boolean, number, string, object, array',
+      },
+      {
+        keywordLocation => '/default',
+        error => 'got Foo, not one of null, boolean, number, string, object, array',
+      },
+      {
+        keywordLocation => '/examples/1',
+        error => 'got reference to GLOB, not one of null, boolean, number, string, object, array',
+      },
+    ],
+    'errors encountered during traversal are returned',
+  );
 };
 
 done_testing;

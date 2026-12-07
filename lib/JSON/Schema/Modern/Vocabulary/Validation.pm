@@ -18,10 +18,10 @@ no if "$]" >= 5.033001, feature => 'multidimensional';
 no if "$]" >= 5.033006, feature => 'bareword_filehandles';
 no if "$]" >= 5.041009, feature => 'smartmatch';
 no feature 'switch';
-use if "$]" < 5.041010, 'List::Util' => 'any';
-use if "$]" >= 5.041010, experimental => 'keyword_any';
+use if "$]" < 5.041010, 'List::Util' => qw(any all);
+use if "$]" >= 5.041010, experimental => qw(keyword_any keyword_all);
 use Scalar::Util 'looks_like_number';
-use JSON::Schema::Modern::Utilities qw(is_type get_type is_bignum is_equal is_elements_unique E assert_keyword_type assert_pattern jsonp sprintf_num);
+use JSON::Schema::Modern::Utilities qw(is_type get_type is_bignum is_equal is_elements_unique E assert_keyword_type assert_pattern jsonp sprintf_num assert_core_type);
 use Math::BigFloat;
 use namespace::clean;
 
@@ -80,7 +80,10 @@ sub _eval_keyword_type ($class, $data, $schema, $state) {
 }
 
 sub _traverse_keyword_enum ($class, $schema, $state) {
-  return assert_keyword_type($state, $schema, 'array');
+  return if not assert_keyword_type($state, $schema, 'array');
+
+  return all { assert_core_type({ %$state, _keyword_path_suffix => $_ }, $schema->{$state->{keyword}}[$_]) }
+    0..$schema->{$state->{keyword}}->$#*;
 }
 
 sub _eval_keyword_enum ($class, $data, $schema, $state) {
@@ -91,7 +94,9 @@ sub _eval_keyword_enum ($class, $data, $schema, $state) {
     .(join('; ', map "from enum $_".(length $s[$_]->{path} ? " at '$s[$_]->{path}'" : '').": $s[$_]->{error}", 0..$#s).')'));
 }
 
-sub _traverse_keyword_const ($class, $schema, $state) { 1 }
+sub _traverse_keyword_const ($class, $schema, $state) {
+  assert_core_type($state, $schema->{$state->{keyword}});
+}
 
 sub _eval_keyword_const ($class, $data, $schema, $state) {
   my %s = $state->%{qw(scalarref_booleans stringy_numbers)};

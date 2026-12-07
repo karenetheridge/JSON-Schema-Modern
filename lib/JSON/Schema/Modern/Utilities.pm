@@ -61,6 +61,7 @@ our @EXPORT_OK = qw(
   assert_pattern
   assert_uri_reference
   assert_uri
+  assert_core_type
   annotate_self
   sprintf_num
   true
@@ -976,6 +977,35 @@ sub assert_uri ($state, $schema, $override = undef) {
   return 1;
 }
 
+sub assert_core_type ($state, $value) {
+  my $type = get_type($value);
+  return E($state, 'got %s, not one of null, boolean, number, string, object, array', $type)
+    if not any { $type eq $_ } qw(null boolean number integer string object array);
+
+  my $valid = 1;
+  if ($type eq 'object') {
+    foreach my $key (sort keys $value->%*) {
+      my $suffix = !defined $state->{_keyword_path_suffix} ? undef
+        : ref $state->{_keyword_path_suffix} eq 'ARRAY'
+          ? [ $state->{_keyword_path_suffix}->@*, $key ]
+          : [ $state->{_keyword_path_suffix}, $key ];
+      $valid = 0 if not assert_core_type({ %$state, _keyword_path_suffix => $suffix }, $value->{$key});
+    }
+  }
+
+  if ($type eq 'array') {
+    foreach my $idx (0..$value->$#*) {
+      my $suffix = !defined $state->{_keyword_path_suffix} ? undef
+        : ref $state->{_keyword_path_suffix} eq 'ARRAY'
+          ? [ $state->{_keyword_path_suffix}->@*, $idx ]
+          : [ $state->{_keyword_path_suffix}, $idx ];
+      $valid = 0 if not assert_core_type({ %$state, _keyword_path_suffix => $suffix }, $value->[$idx]);
+    }
+  }
+
+  return $valid;
+}
+
 # produces an annotation whose value is the same as that of the current schema keyword
 # makes a copy as this is passed back to the user, who cannot be trusted to not mutate it
 sub annotate_self ($state, $schema) {
@@ -1018,6 +1048,7 @@ This class contains internal utilities to be used by L<JSON::Schema::Modern>, an
 
 =for Pod::Coverage is_bignum local_annotations
 canonical_uri E A abort assert_keyword_exists assert_keyword_type assert_pattern assert_uri_reference assert_uri
+assert_core_type
 annotate_self sprintf_num HAVE_BUILTIN true false
 register_schema get_schema_filename
 
