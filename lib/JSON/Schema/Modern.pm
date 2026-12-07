@@ -1643,6 +1643,7 @@ applications that contain embedded JSON Schemas):
 * C<metaschema_uri>: use the indicated URI as the metaschema
 * C<callbacks>: see below
 * C<specification_version>: overrides the specification version to be used
+* C<skip_ref_checks>: see L<JSON::Schema::Modern::Document/skip_ref_checks>
 
 You can pass a series of callback subs to this method corresponding to keywords, which is useful for
 extracting data from within schemas and skipping properties that may look like keywords but actually
