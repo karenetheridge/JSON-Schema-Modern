@@ -62,6 +62,7 @@ our @EXPORT_OK = qw(
   assert_uri_reference
   assert_uri
   assert_core_type
+  assert_format
   annotate_self
   sprintf_num
   true
@@ -882,7 +883,7 @@ sub A ($state, $annotation) {
   # even if the user requested annotations, we only collect them for later drafts
   # ..but we always collect them if the lowest bit is set, indicating the presence of unevaluated*
   # keywords necessary for accurate validation
-  return 1 if not ($state->{collect_annotations}
+  return 1 if not (($state->{collect_annotations}//0)
     & ($state->{specification_version} =~ /^draft[467]\z/ ? ~(1<<8) : ~0));
 
   # we store the absolute uri in unresolved form until needed,
@@ -1006,6 +1007,12 @@ sub assert_core_type ($state, $value) {
   return $valid;
 }
 
+# used in traverse methods for extended vocabularies (e.g. OpenAPI)
+sub assert_format ($state, $format, $value) {
+  JSON::Schema::Modern::Vocabulary::FormatAssertion->_eval_keyword_format(
+    $value, { format => $format }, $state);
+}
+
 # produces an annotation whose value is the same as that of the current schema keyword
 # makes a copy as this is passed back to the user, who cannot be trusted to not mutate it
 sub annotate_self ($state, $schema) {
@@ -1048,7 +1055,7 @@ This class contains internal utilities to be used by L<JSON::Schema::Modern>, an
 
 =for Pod::Coverage is_bignum local_annotations
 canonical_uri E A abort assert_keyword_exists assert_keyword_type assert_pattern assert_uri_reference assert_uri
-assert_core_type
+assert_core_type assert_format
 annotate_self sprintf_num HAVE_BUILTIN true false
 register_schema get_schema_filename
 
