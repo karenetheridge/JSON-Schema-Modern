@@ -294,7 +294,7 @@ sub evaluate_json_string ($self, $json_data, $schema, $config_override = {}) {
 # Returns the internal $state object accumulated during the traversal.
 sub traverse ($self, $schema_reference, $config_override = {}) {
   my %overrides = %$config_override;
-  delete @overrides{qw(callbacks initial_schema_uri metaschema_uri traversed_keyword_path specification_version skip_ref_checks)};
+  delete @overrides{qw(callbacks initial_schema_uri metaschema_uri traversed_keyword_path specification_version skip_ref_checks state)};
   croak join(', ', sort keys %overrides), ' not supported as a config override in traverse'
     if keys %overrides;
 
@@ -327,6 +327,7 @@ sub traverse ($self, $schema_reference, $config_override = {}) {
     callbacks => $config_override->{callbacks} // {},
     evaluator => $self,
     traverse => 1,
+    $config_override->{state} ? $config_override->{state}->%* : (),
   };
 
   my $valid = 1;
@@ -1644,6 +1645,7 @@ applications that contain embedded JSON Schemas):
 * C<callbacks>: see below
 * C<specification_version>: overrides the specification version to be used
 * C<skip_ref_checks>: see L<JSON::Schema::Modern::Document/skip_ref_checks>
+* C<state>: additional values that will be added to internal C<$state> during traversal
 
 You can pass a series of callback subs to this method corresponding to keywords, which is useful for
 extracting data from within schemas and skipping properties that may look like keywords but actually

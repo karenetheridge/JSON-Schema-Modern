@@ -830,4 +830,21 @@ subtest 'start traversing below the document root' => sub {
   );
 };
 
+subtest '"state" configuration variable' => sub {
+  require JSON::Schema::Modern::Vocabulary::Core;
+  $JSON::Schema::Modern::vocabulary_cache = {};
+  my $traverse_state;
+  no warnings 'redefine';
+  no strict 'refs';
+
+  *{'JSON::Schema::Modern::Vocabulary::Core::_traverse_keyword_comment'} =
+    sub ($class, $schema, $state) { $traverse_state = $state };
+
+  my $js = JSON::Schema::Modern->new;
+  my $state = $js->traverse({ '$comment' => 'hi' }, { state => { 'ether was here', 'yes' } });
+
+  is(($traverse_state//{})->{'ether was here'}, 'yes', 'value was set on $state during traverse');
+  is(($state//{})->{'ether was here'}, 'yes', 'value was set on returned $state');
+};
+
 done_testing;
