@@ -840,7 +840,7 @@ sub E ($state, $error_string, @args) {
   croak 'E called in void context' if not defined wantarray;
 
   # sometimes the keyword shouldn't be at the very end of the schema path
-  my $sps = delete $state->{_keyword_path_suffix};
+  my $sps = $state->{_keyword_path_suffix};
   my @keyword_path_suffix = defined $sps && ref $sps eq 'ARRAY' ? $sps->@* : $sps//();
 
   # we store the absolute uri in unresolved form until needed,
