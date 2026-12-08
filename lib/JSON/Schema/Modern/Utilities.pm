@@ -947,12 +947,13 @@ sub assert_uri_reference ($state, $schema) {
   my $string = $schema->{$state->{keyword}};
   return E($state, '%s value is not a valid URI-reference', $state->{keyword})
     # see also uri-reference format sub
-    if fc(Mojo::URL->new($string)->to_unsafe_string) ne fc($string)
+    if $string =~ /%.?\z/ or $string =~ /%[^[:xdigit:]]/a or $string =~ /%.[^[:xdigit:]]/a
       or $string =~ /[^[:ascii:]]/            # ascii characters only
       or $string =~ /#/                       # no fragment, except...
         and $string !~ m{#\z}                          # allow empty fragment
         and $string !~ m{#[A-Za-z_][A-Za-z0-9_:.-]*\z} # allow plain-name fragment, superset of all drafts
-        and $string !~ m{#/(?:[^~]|~[01])*\z};         # allow json pointer fragment
+        and $string !~ m{#/(?:[^~]|~[01])*\z}          # allow json pointer fragment
+      or fc(Mojo::URL->new($string)->to_unsafe_string) ne fc($string);
 
   return 1;
 }
@@ -967,13 +968,14 @@ sub assert_uri ($state, $schema, $override = undef) {
 
   return E($state, '"%s" is not a valid URI', $string)
     # see also uri format sub
-    if fc($uri->to_unsafe_string) ne fc($string)
+    if $string =~ /%.?\z/ or $string =~ /%[^[:xdigit:]]/a or $string =~ /%.[^[:xdigit:]]/a
       or $string =~ /[^[:ascii:]]/            # ascii characters only
       or not $uri->is_abs                     # must have a scheme
       or $string =~ /#/                       # no fragment, except...
         and $string !~ m{#\z}                          # empty fragment
         and $string !~ m{#[A-Za-z][A-Za-z0-9_:.-]*\z}  # plain-name fragment
-        and $string !~ m{#/(?:[^~]|~[01])*\z};         # json pointer fragment
+        and $string !~ m{#/(?:[^~]|~[01])*\z}          # json pointer fragment
+      or fc($uri->to_unsafe_string) ne fc($string);
 
   return 1;
 }
