@@ -17,6 +17,7 @@ use Helper;
 use Test::Deep::UnorderedPairs;
 use Test::Memory::Cycle;
 use YAML::PP;
+use Scalar::Util 'refaddr';
 
 # spec version -> vocab classes
 my %vocabularies = unpairs(JSON::Schema::Modern->new->__all_metaschema_vocabulary_classes);
@@ -1217,7 +1218,7 @@ subtest 'multiple uris used for resolution and identification, and original_uri'
   );
 
   my $doc2 = $js->add_document('file:///usr/local/share/api.json' => $doc);
-  is($doc2, $doc, 'same document is added a second time');
+  is(refaddr($doc2), refaddr($doc), 'same document is added a second time');
 
   cmp_result(
     $js->{_resource_index},
