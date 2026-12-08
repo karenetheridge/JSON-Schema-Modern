@@ -21,7 +21,7 @@ no feature 'switch';
 use Mojo::URL;
 use Carp 'croak';
 use List::Util 1.29 'pairs';
-use builtin::compat qw(refaddr blessed);
+use builtin::compat qw(refaddr blessed indexed);
 use MooX::TypeTiny;
 use Types::Standard 1.016003 qw(InstanceOf HashRef Str Map Dict Tuple ArrayRef Enum ClassName Undef Slurpy Optional Bool);
 use Types::Common::Numeric 'PositiveOrZeroInt';
@@ -122,10 +122,12 @@ has _entities => (
 # in this class, the only entity type is 'schema', but subclasses add more
 sub __entities ($) { qw(schema) }
 sub __entity_type { Enum[$_[0]->__entities] }
-sub __entity_index ($self, $entity) {
-  my @e = $self->__entities;
-  foreach my $i (0..$#e) { return $i if $e[$i] eq $entity; }
-  return undef;
+my %entity_index; # class-specific lookup table:  ( class => { $entity => $index, ... } )
+sub __entity_index ($class, $entity) {
+  $class = ref $class || $class;
+  $entity_index{$class} = { reverse indexed $class->__entities }
+    if not exists $entity_index{$class};
+  return $entity_index{$class}{$entity};
 }
 
 sub _add_entity_location ($self, $location, $entity) {
