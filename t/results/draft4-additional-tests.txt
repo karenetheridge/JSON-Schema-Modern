@@ -1,16 +1,16 @@
-generated with:              Test::JSON::Schema::Acceptance 1.041
+generated with:              Test::JSON::Schema::Acceptance 1.044
 on perl:                     v5.45.5
 specification version:       draft4
 using custom test directory: t/additional-tests-draft4
 optional tests included:     yes
 
-filename                                  pass  todo-fail  fail
----------------------------------------------------------------
-format-date-time.json                        4          0     0
-format-ipv4.json                             4          0     0
-format-ipv6.json                            17          0     0
-id.json                                      3          0     0
-integers.json                               33          0     0
-type.json                                    4          0     0
----------------------------------------------------------------
-TOTAL                                       65          0     0
+filename                           incompatible  pass  todo-fail  fail
+----------------------------------------------------------------------
+format-date-time.json                         0     4          0     0
+format-ipv4.json                              0     4          0     0
+format-ipv6.json                              0    17          0     0
+id.json                                       0     3          0     0
+integers.json                                 0    33          0     0
+type.json                                     0     4          0     0
+----------------------------------------------------------------------
+TOTAL                                         0    65          0     0

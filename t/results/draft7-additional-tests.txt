@@ -1,28 +1,28 @@
-generated with:              Test::JSON::Schema::Acceptance 1.041
+generated with:              Test::JSON::Schema::Acceptance 1.044
 on perl:                     v5.45.5
 specification version:       draft7
 using custom test directory: t/additional-tests-draft7
 optional tests included:     yes
 
-filename                                  pass  todo-fail  fail
----------------------------------------------------------------
-badRef.json                                  3          0     0
-faux-buggy-schemas.json                      2          0     0
-format-date-time.json                        4          0     0
-format-date.json                             1          0     0
-format-ipv4.json                             4          0     0
-format-relative-json-pointer.json            7          0     0
-format-time.json                            13          0     0
-id.json                                      9          0     0
-integers.json                               31          0     0
-keyword-independence.json                  636          0     0
-loose-types-const-enum.json                  8          0     0
-not-an-anchor.json                           2          0     0
-not-an-id.json                               2          0     0
-ref-and-id.json                              2          0     0
-ref.json                                    10          0     0
-short-circuit.json                          16          0     0
-unknownKeyword.json                          8          0     0
-vocabulary.json                              3          0     0
----------------------------------------------------------------
-TOTAL                                      761          0     0
+filename                           incompatible  pass  todo-fail  fail
+----------------------------------------------------------------------
+badRef.json                                   0     3          0     0
+faux-buggy-schemas.json                       0     2          0     0
+format-date-time.json                         0     4          0     0
+format-date.json                              0     1          0     0
+format-ipv4.json                              0     4          0     0
+format-relative-json-pointer.json             0     7          0     0
+format-time.json                              0    13          0     0
+id.json                                       0     9          0     0
+integers.json                                 0    31          0     0
+keyword-independence.json                     0   636          0     0
+loose-types-const-enum.json                   0     8          0     0
+not-an-anchor.json                            0     2          0     0
+not-an-id.json                                0     2          0     0
+ref-and-id.json                               0     2          0     0
+ref.json                                      0    10          0     0
+short-circuit.json                            0    16          0     0
+unknownKeyword.json                           0     8          0     0
+vocabulary.json                               0     3          0     0
+----------------------------------------------------------------------
+TOTAL                                         0   761          0     0
