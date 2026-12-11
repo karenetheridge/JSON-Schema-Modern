@@ -1,6 +1,8 @@
 Revision history for JSON-Schema-Modern
 
 {{$NEXT}}
+          - skip a test that tickles a gcc 8.3.0 bug on Strawberry Perl
+            (see https://github.com/StrawberryPerl/Perl-Dist-Strawberry/issues/319)
 
 0.655     2026-12-06 21:38:56Z
           - update test harness to support a data format change in

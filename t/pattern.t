@@ -15,6 +15,7 @@ use open ':std', ':encoding(UTF-8)'; # force stdin, stdout, stderr into utf8
 
 use lib 't/lib';
 use Helper;
+use Config;
 
 my $js = JSON::Schema::Modern->new;
 
@@ -95,6 +96,10 @@ subtest 'empty pattern' => sub {
 };
 
 subtest 'bad regex in schema' => sub {
+  # see https://github.com/StrawberryPerl/Perl-Dist-Strawberry/issues/319
+  SKIP: skip_all 'avoiding a a failed stack unwind in some versions of Strawberry perl'
+    if $Config{gccversion} eq '8.3.0' and $Config{archname} =~ /MSWin32-x64/;
+
   cmp_result(
     $js->evaluate(
       {
