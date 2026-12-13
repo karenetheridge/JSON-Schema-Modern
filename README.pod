@@ -10,7 +10,7 @@ JSON::Schema::Modern - Validate data against a schema using a JSON Schema
 
 =head1 VERSION
 
-version 0.655
+version 0.656
 
 I use a linearly-increasing version numbering scheme. No meaning should be
 presumed or inferred from the version being less than 1.0.
@@ -444,6 +444,14 @@ C<callbacks>: see below
 =item *
 
 C<specification_version>: overrides the specification version to be used
+
+=item *
+
+C<skip_ref_checks>: see L<JSON::Schema::Modern::Document/skip_ref_checks>
+
+=item *
+
+C<state>: additional values that will be added to internal C<$state> during traversal
 
 =back
 
