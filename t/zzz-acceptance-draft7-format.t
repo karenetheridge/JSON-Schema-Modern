@@ -19,14 +19,13 @@ use Helper;
 use Acceptance;
 
 BEGIN {
-  my @variables = qw(AUTHOR_TESTING AUTOMATED_TESTING EXTENDED_TESTING);
+  plan skip_all => 'format tests are now included in the main tests' if HAS_UNIFY;
 
+  my @variables = qw(AUTHOR_TESTING AUTOMATED_TESTING EXTENDED_TESTING);
   plan skip_all => 'These tests may fail if the test suite continues to evolve! They should only be run with '
       .join(', ', map $_.'=1', head(-1, @variables)).' or '.$variables[-1].'=1'
     if not grep $ENV{$_}, @variables;
 }
-
-plan skip_all => 'format tests are now included in the main tests' if HAS_UNIFY;
 
 if ($ENV{EXTENDED_TESTING}) {
   test_needs {
