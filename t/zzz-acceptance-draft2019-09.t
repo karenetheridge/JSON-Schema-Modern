@@ -94,7 +94,7 @@ acceptance_tests(
           'iri-reference',                       # all strings are considered valid
           'uri-template',                        # not yet implemented
           # these all depend on optional prereqs
-          !$ENV{AUTHOR_TESTING} && !eval { require Email::Address::XS; Email::Address::XS->VERSION(1.04); 1 } ? qw(email idn-emailn) : (),
+          !$ENV{AUTHOR_TESTING} && !eval { require Email::Address::XS; Email::Address::XS->VERSION(1.04); 1 } ? qw(email idn-email) : (),
           !$ENV{AUTHOR_TESTING} && !eval { require Data::Validate::Domain; Data::Validate::Domain->VERSION(0.13); 1 } ? qw(hostname idn-hostname) : (),
           !$ENV{AUTHOR_TESTING} && !eval { require Net::IDN::Encode; Net::IDN::Encode->VERSION('2.600'); 1 } ? 'idn-hostname' : (),
           !$ENV{AUTHOR_TESTING} && !eval { require Data::Validate::URI; 1 } ? 'uri' : (),
