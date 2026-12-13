@@ -1,5 +1,7 @@
 Revision history for JSON-Schema-Modern
 
+{{$NEXT}}
+
 0.656     2026-12-13 17:32:51Z
           - skip a test that tickles a gcc 8.3.0 bug on Strawberry Perl
             (see https://github.com/StrawberryPerl/Perl-Dist-Strawberry/issues/319)
