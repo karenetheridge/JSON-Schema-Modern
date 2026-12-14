@@ -125,9 +125,14 @@ sub __entity_type { Enum[$_[0]->__entities] }
 my %entity_index; # class-specific lookup table:  ( class => { $entity => $index, ... } )
 sub __entity_index ($class, $entity) {
   $class = ref $class || $class;
+
+  # weird! see https://rt.cpan.org/Ticket/Display.html?id=184037
+  { use if "$]" < 5.026, autovivification => 'exists';
   $entity_index{$class} = { reverse indexed $class->__entities }
     if not exists $entity_index{$class};
-  return $entity_index{$class}{$entity};
+  }
+
+  return $entity_index{$class}->{$entity};
 }
 
 sub _add_entity_location ($self, $location, $entity) {
