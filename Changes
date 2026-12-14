@@ -1,5 +1,7 @@
 Revision history for JSON-Schema-Modern
 
+{{$NEXT}}
+
 0.657     2026-12-14 01:48:30Z
           - suppress a (buggy?) vivification warning on older perls
 
